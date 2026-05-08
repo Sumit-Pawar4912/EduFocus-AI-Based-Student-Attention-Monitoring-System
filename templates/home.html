@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduFocus — Smart Classroom Attention Monitoring</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050C18;--card:#0B1628;--card2:#0F1E35;
+  --teal:#0D9488;--teal2:#14B8A6;--teal3:#5EEAD4;
+  --green:#10B981;--amber:#F59E0B;--red:#EF4444;
+  --white:#F1F5F9;--muted:#64748B;--border:#1E293B;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);
+  font-family:'Satoshi',sans-serif;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;padding:0 40px;height:68px;
+  background:rgba(5,12,24,0.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-logo-icon{width:38px;height:38px;background:var(--teal);
+  border-radius:10px;display:flex;align-items:center;justify-content:center}
+.nav-logo-icon i{color:#fff;font-size:18px}
+.nav-brand{font-family:'Clash Display',sans-serif;font-size:20px;
+  font-weight:700;color:var(--white)}
+.nav-brand span{color:var(--teal2)}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:8px}
+.nav-link{color:var(--muted);text-decoration:none;padding:8px 16px;
+  border-radius:8px;font-size:14px;transition:.2s}
+.nav-link:hover{color:var(--white);background:var(--card2)}
+.btn-nav{background:var(--teal);color:#fff;padding:8px 22px;
+  border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;
+  transition:.2s;border:none;cursor:pointer}
+.btn-nav:hover{background:var(--teal2);transform:translateY(-1px)}
+.btn-nav-outline{background:transparent;border:1px solid var(--teal);
+  color:var(--teal2);padding:8px 22px;border-radius:8px;font-size:14px;
+  font-weight:600;text-decoration:none;transition:.2s}
+.btn-nav-outline:hover{background:var(--teal);color:#fff}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;
+  justify-content:center;text-align:center;
+  padding:120px 24px 80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;
+  background:radial-gradient(ellipse 800px 600px at 50% 30%,
+    rgba(13,148,136,.15) 0%, transparent 70%)}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(13,148,136,.12);border:1px solid rgba(13,148,136,.4);
+  color:var(--teal3);padding:6px 16px;border-radius:20px;
+  font-size:12px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;margin-bottom:28px}
+.hero-badge span{width:6px;height:6px;background:var(--teal2);
+  border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.4;transform:scale(1.3)}}
+.hero h1{font-family:'Clash Display',sans-serif;font-size:clamp(2.6rem,6vw,5rem);
+  font-weight:700;line-height:1.08;margin-bottom:24px;
+  background:linear-gradient(135deg,#fff 40%,var(--teal3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:18px;color:var(--muted);max-width:600px;
+  margin:0 auto 40px;line-height:1.7}
+.hero-cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-hero{background:var(--teal);color:#fff;padding:14px 36px;
+  border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;
+  transition:.2s;display:inline-flex;align-items:center;gap:10px}
+.btn-hero:hover{background:var(--teal2);transform:translateY(-2px);
+  box-shadow:0 16px 40px rgba(13,148,136,.3)}
+.btn-hero-ghost{background:transparent;border:1px solid var(--border);
+  color:var(--white);padding:14px 36px;border-radius:12px;
+  font-size:16px;font-weight:600;text-decoration:none;transition:.2s;
+  display:inline-flex;align-items:center;gap:10px}
+.btn-hero-ghost:hover{border-color:var(--teal);color:var(--teal3)}
+.hero-stats{display:flex;gap:40px;justify-content:center;
+  margin-top:64px;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat-val{font-family:'Clash Display',sans-serif;font-size:2.4rem;
+  font-weight:700;color:var(--teal2)}
+.hero-stat-lbl{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* ── FEATURES SECTION ── */
+.section{padding:100px 40px;max-width:1200px;margin:0 auto}
+.section-label{font-size:12px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--teal2);margin-bottom:12px}
+.section-title{font-family:'Clash Display',sans-serif;font-size:2.4rem;
+  font-weight:700;margin-bottom:16px}
+.section-sub{font-size:16px;color:var(--muted);max-width:500px;
+  line-height:1.7}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:24px;margin-top:60px}
+.feature-card{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:32px;transition:.3s;position:relative;
+  overflow:hidden}
+.feature-card::before{content:'';position:absolute;top:0;left:0;right:0;
+  height:2px;background:linear-gradient(90deg,var(--teal),var(--teal2));
+  transform:scaleX(0);transform-origin:left;transition:.3s}
+.feature-card:hover{border-color:var(--teal);transform:translateY(-4px);
+  box-shadow:0 20px 60px rgba(13,148,136,.12)}
+.feature-card:hover::before{transform:scaleX(1)}
+.feat-icon{width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;font-size:22px}
+.feat-icon.teal{background:rgba(13,148,136,.15);color:var(--teal2)}
+.feat-icon.green{background:rgba(16,185,129,.15);color:var(--green)}
+.feat-icon.amber{background:rgba(245,158,11,.15);color:var(--amber)}
+.feat-icon.red{background:rgba(239,68,68,.15);color:var(--red)}
+.feat-icon.blue{background:rgba(59,130,246,.15);color:#60A5FA}
+.feat-icon.purple{background:rgba(168,85,247,.15);color:#C084FC}
+.feature-card h3{font-family:'Clash Display',sans-serif;font-size:1.1rem;
+  font-weight:600;margin-bottom:10px}
+.feature-card p{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* ── PIPELINE SECTION ── */
+.pipeline-section{background:var(--card);border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);padding:100px 40px}
+.pipeline-inner{max-width:1200px;margin:0 auto}
+.pipeline-flow{display:flex;align-items:center;flex-wrap:wrap;
+  gap:0;margin-top:60px;justify-content:center}
+.pipe-step{background:var(--card2);border:1px solid var(--border);
+  border-radius:14px;padding:20px 24px;text-align:center;
+  min-width:130px;flex:1;max-width:160px;transition:.2s}
+.pipe-step:hover{border-color:var(--teal);transform:translateY(-2px)}
+.pipe-step-icon{font-size:28px;margin-bottom:8px}
+.pipe-step-name{font-size:13px;font-weight:700;color:var(--white)}
+.pipe-step-detail{font-size:11px;color:var(--muted);margin-top:4px}
+.pipe-arrow{color:var(--teal);font-size:20px;padding:0 8px;flex-shrink:0}
+
+/* ── MODELS STATS ── */
+.models-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+  margin-top:60px}
+@media(max-width:768px){.models-grid{grid-template-columns:1fr}}
+.model-card{background:var(--card2);border:1px solid var(--border);
+  border-radius:16px;padding:32px;text-align:center}
+.model-score{font-family:'Clash Display',sans-serif;font-size:3rem;
+  font-weight:700;color:var(--teal2);line-height:1}
+.model-name{font-size:14px;color:var(--muted);margin-top:8px}
+.model-label{font-size:12px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--teal);margin-bottom:12px}
+
+/* ── CTA ── */
+.cta-section{background:linear-gradient(135deg,
+  rgba(13,148,136,.2) 0%,rgba(20,184,166,.08) 100%);
+  border-top:1px solid rgba(13,148,136,.2);
+  border-bottom:1px solid rgba(13,148,136,.2);
+  padding:100px 40px;text-align:center}
+
+/* ── FOOTER ── */
+footer{background:var(--card);border-top:1px solid var(--border);
+  padding:40px;text-align:center}
+footer p{color:var(--muted);font-size:13px}
+footer span{color:var(--teal2)}
+
+/* ── ANIMATIONS ── */
+.fade-up{opacity:0;transform:translateY(30px);
+  animation:fadeUp .7s ease forwards}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+.delay-1{animation-delay:.1s}
+.delay-2{animation-delay:.2s}
+.delay-3{animation-delay:.3s}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="/">
+    <div class="nav-logo-icon"><i class="fas fa-eye"></i></div>
+    <span class="nav-brand">Edu<span>Focus</span></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="#features">Features</a>
+    <a class="nav-link" href="#pipeline">How it works</a>
+    <a class="nav-link" href="#models">Performance</a>
+    <a class="btn-nav-outline" href="/login">Login</a>
+    <a class="btn-nav" href="/signup">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div style="position:relative;z-index:1">
+    <div class="hero-badge fade-up">
+      <span></span> AI-Powered Classroom Intelligence
+    </div>
+    <h1 class="fade-up delay-1">Monitor Every Student.<br>Every Moment. Every Class.</h1>
+    <p class="fade-up delay-2">
+      EduFocus uses existing CCTV infrastructure and advanced deep learning
+      to give teachers real-time visibility into student engagement —
+      no extra hardware required.
+    </p>
+    <div class="hero-cta fade-up delay-3">
+      <a href="/signup" class="btn-hero">
+        <i class="fas fa-rocket"></i> Start Monitoring Free
+      </a>
+      <a href="#pipeline" class="btn-hero-ghost">
+        <i class="fas fa-play-circle"></i> See How It Works
+      </a>
+    </div>
+    <div class="hero-stats fade-up" style="animation-delay:.4s">
+      <div class="hero-stat">
+        <div class="hero-stat-val">98.7%</div>
+        <div class="hero-stat-lbl">LSTM Accuracy</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">89.1%</div>
+        <div class="hero-stat-lbl">Detection mAP</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">142 FPS</div>
+        <div class="hero-stat-lbl">Inference Speed</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">3 Models</div>
+        <div class="hero-stat-lbl">Fused Together</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-label">Capabilities</div>
+  <h2 class="section-title">Everything a teacher needs<br>to understand their class</h2>
+  <p class="section-sub">From live detection to PDF reports — all running from existing security cameras.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feat-icon teal"><i class="fas fa-video"></i></div>
+      <h3>Live CCTV & Webcam</h3>
+      <p>Connect directly to existing security cameras or laptop webcam. No new hardware purchases needed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon green"><i class="fas fa-users"></i></div>
+      <h3>Per-Student Tracking</h3>
+      <p>DeepSORT assigns persistent IDs to every student — scores are tracked individually throughout the session.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon amber"><i class="fas fa-brain"></i></div>
+      <h3>3-Model AI Fusion</h3>
+      <p>YOLOv8s, MLP classifier, and LSTM drowsiness detector combined through our novel Attention Fusion Engine.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon red"><i class="fas fa-bell"></i></div>
+      <h3>Real-Time Alerts</h3>
+      <p>Instant notifications when students show distraction or drowsiness patterns. Never miss a struggling student.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon blue"><i class="fas fa-chart-line"></i></div>
+      <h3>Engagement Analytics</h3>
+      <p>Live charts showing attention score trends, engagement percentage, and class-wide statistics over time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon purple"><i class="fas fa-file-pdf"></i></div>
+      <h3>Lecture Reports</h3>
+      <p>Generate detailed per-session reports with student scores, engagement trends, and actionable insights.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="pipeline-section" id="pipeline">
+  <div class="pipeline-inner">
+    <div style="text-align:center">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">From CCTV to Insight<br>in Milliseconds</h2>
+    </div>
+    <div class="pipeline-flow">
+      <div class="pipe-step">
+        <div class="pipe-step-icon">📷</div>
+        <div class="pipe-step-name">CCTV Input</div>
+        <div class="pipe-step-detail">Live or recorded video</div>
+      </div>
+      <div class="pipe-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">🎯</div>
+        <div class="pipe-step-name">YOLOv8s</div>
+        <div class="pipe-step-detail">Detect students, phones</div>
+      </div>
+      <div class="pipe-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">🔗</div>
+        <div class="pipe-step-name">DeepSORT</div>
+        <div class="pipe-step-detail">Persistent student IDs</div>
+      </div>
+      <div class="pipe-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">🧠</div>
+        <div class="pipe-step-name">MLP + LSTM</div>
+        <div class="pipe-step-detail">Behavior + drowsiness</div>
+      </div>
+      <div class="pipe-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">⚡</div>
+        <div class="pipe-step-name">AFE Fusion</div>
+        <div class="pipe-step-detail">Score 0–100</div>
+      </div>
+      <div class="pipe-arrow"><i class="fas fa-arrow-right"></i></div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">📊</div>
+        <div class="pipe-step-name">Dashboard</div>
+        <div class="pipe-step-detail">Teacher insights</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELS PERFORMANCE -->
+<section class="section" id="models">
+  <div class="section-label">Model Performance</div>
+  <h2 class="section-title">Research-grade accuracy.<br>Real-world reliability.</h2>
+  <div class="models-grid">
+    <div class="model-card">
+      <div class="model-label">Object Detection</div>
+      <div class="model-score">89.1%</div>
+      <div class="model-name">YOLOv8s mAP@0.50<br><small style="color:var(--muted)">142 FPS · 4 classes</small></div>
+    </div>
+    <div class="model-card">
+      <div class="model-label">Behavior Classification</div>
+      <div class="model-score">98.17%</div>
+      <div class="model-name">MLP Accuracy<br><small style="color:var(--muted)">AUC: 0.9991 · &lt;1ms</small></div>
+    </div>
+    <div class="model-card">
+      <div class="model-label">Drowsiness Detection</div>
+      <div class="model-score">98.72%</div>
+      <div class="model-name">LSTM Accuracy<br><small style="color:var(--muted)">4 classes · F1: 0.98</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-label" style="text-align:center">For College Teachers</div>
+  <h2 class="section-title" style="text-align:center">Ready to understand<br>your classroom better?</h2>
+  <p style="color:var(--muted);margin:16px auto 40px;max-width:480px;line-height:1.7">
+    EduFocus is built exclusively for educators.
+    Create your free teacher account and start monitoring in minutes.
+  </p>
+  <a href="/signup" class="btn-hero" style="font-size:17px;padding:16px 48px">
+    <i class="fas fa-user-graduate"></i> Create Teacher Account
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span>EduFocus</span> — Smart Student Attention Tracking System.
+  Built by <span>Vishal Kimbahune, Sumit Pawar, Khushal Jadhav, Gaurav Shinde</span>.</p>
+</footer>
+
+</body>
+</html>

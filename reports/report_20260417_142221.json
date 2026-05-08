@@ -1,0 +1,187 @@
+{
+  "generated": "2026-04-17T14:22:21.012495",
+  "teacher": "Sumit Pawar",
+  "subject": "Session",
+  "duration_minutes": 0,
+  "total_tracked": 15,
+  "focused_pct": 100.0,
+  "distracted_pct": 0.0,
+  "sleepy_pct": 0.0,
+  "avg_attention_score": 70,
+  "peak_score": 70,
+  "models_used": true,
+  "students": [
+    {
+      "id": 2,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1,
+      "status": "Focused",
+      "score": 70,
+      "frames": 86,
+      "lstm": "H",
+      "ear": 0.383
+    },
+    {
+      "id": 3,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.393
+    },
+    {
+      "id": 4,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.393
+    },
+    {
+      "id": 5,
+      "status": "Focused",
+      "score": 70,
+      "frames": 86,
+      "lstm": "H",
+      "ear": 0.393
+    },
+    {
+      "id": 6,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.393
+    },
+    {
+      "id": 7,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.396
+    },
+    {
+      "id": 8,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 9,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.385
+    },
+    {
+      "id": 10,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 11,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.395
+    },
+    {
+      "id": 12,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.394
+    },
+    {
+      "id": 13,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.378
+    },
+    {
+      "id": 16,
+      "status": "Focused",
+      "score": 70,
+      "frames": 81,
+      "lstm": "H",
+      "ear": 0.395
+    },
+    {
+      "id": 14,
+      "status": "Focused",
+      "score": 70,
+      "frames": 96,
+      "lstm": "H",
+      "ear": 0.4
+    }
+  ],
+  "score_history": [
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0,
+    70.0
+  ]
+}

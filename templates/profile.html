@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile — EduFocus</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Satoshi:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#050C18;--sidebar:#08111F;--card:#0B1628;--card2:#0F1E35;
+  --teal:#0D9488;--teal2:#14B8A6;--white:#F1F5F9;--muted:#64748B;
+  --border:#1E293B;--green:#10B981;--sw:260px}
+body{background:var(--bg);color:var(--white);
+  font-family:'Satoshi',sans-serif;display:flex;min-height:100vh}
+.sidebar{width:var(--sw);background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;
+  top:0;left:0;bottom:0}
+.sidebar-logo{padding:20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--teal);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.logo-text{font-family:'Clash Display',sans-serif;font-size:17px;font-weight:700}
+.logo-text span{color:var(--teal2)}
+.sidebar-nav{flex:1;padding:16px 12px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:9px;color:var(--muted);text-decoration:none;
+  font-size:13px;font-weight:500;transition:.15s;margin-bottom:2px}
+.nav-item:hover{background:var(--card);color:var(--white)}
+.nav-item.active{background:rgba(13,148,136,.15);color:var(--teal2);
+  border:1px solid rgba(13,148,136,.2)}
+.nav-item i{width:16px;text-align:center}
+.main{margin-left:var(--sw);flex:1;padding:40px}
+.page-title{font-family:'Clash Display',sans-serif;font-size:1.6rem;
+  font-weight:700;margin-bottom:4px}
+.page-sub{font-size:14px;color:var(--muted);margin-bottom:36px}
+.profile-grid{display:grid;grid-template-columns:280px 1fr;gap:28px}
+.profile-card{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:32px;text-align:center}
+.p-avatar{width:80px;height:80px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Clash Display',sans-serif;font-size:2rem;font-weight:700;
+  color:#fff;margin:0 auto 16px}
+.p-name{font-family:'Clash Display',sans-serif;font-size:1.2rem;font-weight:700}
+.p-role{font-size:13px;color:var(--muted);margin-top:4px}
+.p-institution{font-size:12px;color:var(--teal2);margin-top:8px;
+  background:rgba(13,148,136,.1);border:1px solid rgba(13,148,136,.2);
+  padding:4px 12px;border-radius:20px;display:inline-block}
+.p-joined{font-size:12px;color:var(--muted);margin-top:16px}
+.edit-card{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:32px}
+.edit-title{font-family:'Clash Display',sans-serif;font-size:1.1rem;
+  font-weight:700;margin-bottom:24px;padding-bottom:16px;
+  border-bottom:1px solid var(--border)}
+.form-group{margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:600;
+  color:var(--muted);margin-bottom:6px}
+.input-wrap{position:relative}
+.input-wrap i{position:absolute;left:14px;top:50%;
+  transform:translateY(-50%);color:var(--muted);font-size:13px}
+input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:10px;padding:11px 14px 11px 40px;color:var(--white);
+  font-size:14px;font-family:'Satoshi',sans-serif;outline:none;transition:.2s}
+input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+input[disabled]{opacity:.5;cursor:default}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn-save{background:var(--teal);color:#fff;padding:11px 28px;
+  border:none;border-radius:10px;font-size:14px;font-weight:700;
+  cursor:pointer;transition:.2s;font-family:'Satoshi',sans-serif;
+  display:inline-flex;align-items:center;gap:8px}
+.btn-save:hover{background:var(--teal2);transform:translateY(-1px)}
+.flash-success{padding:12px 16px;border-radius:10px;font-size:13px;
+  background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);
+  color:#6EE7B7;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-eye"></i></div>
+    <span class="logo-text">Edu<span>Focus</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="/dashboard"><i class="fas fa-th-large"></i>Dashboard</a>
+    <a class="nav-item" href="/monitor"><i class="fas fa-video"></i>Live Monitor</a>
+    <a class="nav-item active" href="/profile"><i class="fas fa-user-circle"></i>Profile</a>
+    <a class="nav-item" href="/logout"><i class="fas fa-sign-out-alt"></i>Logout</a>
+  </nav>
+</aside>
+<main class="main">
+  <div class="page-title">My Profile</div>
+  <div class="page-sub">Manage your teacher account settings</div>
+  <div class="profile-grid">
+    <div class="profile-card">
+      <div class="p-avatar">{{ teacher.name[0].upper() }}</div>
+      <div class="p-name">{{ teacher.name }}</div>
+      <div class="p-role">College Teacher</div>
+      {% if teacher.institution %}
+      <div class="p-institution">{{ teacher.institution }}</div>
+      {% endif %}
+      <div class="p-joined">Member since {{ teacher.created_at.strftime('%B %Y') }}</div>
+    </div>
+    <div class="edit-card">
+      <div class="edit-title"><i class="fas fa-edit" style="color:var(--teal2);margin-right:8px"></i>Edit Profile</div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat,msg in messages %}
+          <div class="flash-success"><i class="fas fa-check-circle"></i>{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+      <form method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <div class="input-wrap">
+              <i class="fas fa-user"></i>
+              <input type="text" name="name" value="{{ teacher.name }}" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email (read-only)</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" value="{{ teacher.email }}" disabled>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Institution</label>
+            <div class="input-wrap">
+              <i class="fas fa-university"></i>
+              <input type="text" name="institution" value="{{ teacher.institution or '' }}" placeholder="College name">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <div class="input-wrap">
+              <i class="fas fa-code-branch"></i>
+              <input type="text" name="department" value="{{ teacher.department or '' }}" placeholder="Department">
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn-save">
+          <i class="fas fa-save"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

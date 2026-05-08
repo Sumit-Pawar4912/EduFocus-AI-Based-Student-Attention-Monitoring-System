@@ -1,0 +1,171 @@
+{
+  "generated": "2026-04-15T00:37:30.024086",
+  "teacher": "Sumit Pawar",
+  "subject": "ML",
+  "duration_minutes": 1,
+  "total_tracked": 13,
+  "focused_pct": 92.3,
+  "distracted_pct": 7.7,
+  "sleepy_pct": 0.0,
+  "avg_attention_score": 67,
+  "peak_score": 67,
+  "models_used": true,
+  "students": [
+    {
+      "id": 1231,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.393
+    },
+    {
+      "id": 1232,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.394
+    },
+    {
+      "id": 1233,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1236,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1237,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1238,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.393
+    },
+    {
+      "id": 1239,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.395
+    },
+    {
+      "id": 1240,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1241,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1243,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1244,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1245,
+      "status": "Focused",
+      "score": 70,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.395
+    },
+    {
+      "id": 1234,
+      "status": "Distracted",
+      "score": 40,
+      "frames": 1,
+      "lstm": "H",
+      "ear": 0.4
+    }
+  ],
+  "score_history": [
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7,
+    50.0,
+    67.7
+  ]
+}

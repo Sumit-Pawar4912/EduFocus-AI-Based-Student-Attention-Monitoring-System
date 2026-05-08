@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Monitor — EduFocus</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Clash+Display:wght@600;700&family=Satoshi:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050C18;--sidebar:#08111F;--card:#0B1628;--card2:#0F1E35;
+  --teal:#0D9488;--teal2:#14B8A6;--teal3:#5EEAD4;
+  --green:#10B981;--amber:#F59E0B;--red:#EF4444;--blue:#3B82F6;
+  --purple:#8B5CF6;--white:#F1F5F9;--muted:#64748B;
+  --border:#1E293B;--sw:256px
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--white);font-family:'Satoshi',sans-serif;display:flex}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sw);background:var(--sidebar);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+.sidebar-logo{padding:18px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:var(--teal);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.logo-text{font-family:'Clash Display',sans-serif;font-size:17px;font-weight:700}
+.logo-text span{color:var(--teal2)}
+.sidebar-nav{flex:1;padding:14px 10px;overflow-y:auto}
+.nav-sec{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);padding:0 8px;margin:16px 0 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;
+  color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;
+  transition:.15s;margin-bottom:2px}
+.nav-item:hover{background:var(--card);color:var(--white)}
+.nav-item.active{background:rgba(13,148,136,.15);color:var(--teal2);
+  border:1px solid rgba(13,148,136,.2)}
+.nav-item i{width:16px;text-align:center;font-size:14px}
+.sidebar-footer{padding:12px 10px;border-top:1px solid var(--border)}
+.t-info{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px}
+.t-avatar{width:32px;height:32px;background:var(--teal);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+  font-weight:700;flex-shrink:0}
+.t-name{font-size:12px;font-weight:600}
+.t-role{font-size:10px;color:var(--muted)}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── TOP BAR ── */
+.topbar{height:54px;background:var(--card);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.live-pill{display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;
+  font-size:11px;font-weight:700;transition:.3s}
+.live-pill.live{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:var(--red)}
+.live-pill.idle{background:var(--card2);border:1px solid var(--border);color:var(--muted)}
+.live-dot{width:6px;height:6px;border-radius:50%}
+.live .live-dot{background:var(--red);animation:blink 1.2s infinite}
+.idle .live-dot{background:var(--muted)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.fps-badge{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal3);
+  background:rgba(13,148,136,.1);border:1px solid rgba(13,148,136,.25);
+  padding:3px 9px;border-radius:6px}
+.timer-badge{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.demo-badge{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);
+  color:var(--amber);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700}
+.btn{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;border:none;
+  cursor:pointer;transition:.15s;font-family:'Satoshi',sans-serif;
+  display:inline-flex;align-items:center;gap:6px}
+.btn-start{background:var(--teal);color:#fff}
+.btn-start:hover{background:var(--teal2);transform:translateY(-1px)}
+.btn-stop{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.btn-stop:hover{background:rgba(239,68,68,.25)}
+.btn-report{background:rgba(59,130,246,.12);color:#60A5FA;border:1px solid rgba(59,130,246,.3)}
+.btn-report:hover{background:rgba(59,130,246,.22)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ── SOURCE BAR ── */
+.source-bar{background:var(--card2);border-bottom:1px solid var(--border);
+  padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0}
+.src-tabs{display:flex;background:var(--bg);border-radius:9px;padding:3px;gap:2px}
+.src-tab{padding:6px 14px;border-radius:7px;border:none;background:transparent;
+  color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+  font-family:'Satoshi',sans-serif;display:flex;align-items:center;gap:6px}
+.src-tab:hover{color:var(--white)}
+.src-tab.active{background:var(--teal);color:#fff}
+.src-tab.active-cctv{background:var(--purple);color:#fff}
+.subject-input,.path-input{background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:7px 12px;color:var(--white);font-size:12px;
+  font-family:'Satoshi',sans-serif;transition:.2s;outline:none}
+.subject-input:focus,.path-input:focus{border-color:var(--teal)}
+.subject-input::placeholder,.path-input::placeholder{color:#334155}
+.subject-input{min-width:160px}
+.path-input{flex:1;min-width:200px;max-width:400px;
+  font-family:'JetBrains Mono',monospace;font-size:11px}
+.upload-btn-label{background:rgba(59,130,246,.1);color:#60A5FA;
+  border:1px solid rgba(59,130,246,.3);padding:7px 12px;border-radius:8px;
+  font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+  display:inline-flex;align-items:center;gap:6px}
+.upload-btn-label:hover{background:rgba(59,130,246,.2)}
+.cctv-test-btn{background:rgba(139,92,246,.1);color:#C084FC;
+  border:1px solid rgba(139,92,246,.3);padding:7px 12px;border-radius:8px;
+  font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+  display:inline-flex;align-items:center;gap:6px;font-family:'Satoshi',sans-serif}
+.cctv-test-btn:hover{background:rgba(139,92,246,.2)}
+.cctv-status{font-size:11px;padding:4px 10px;border-radius:6px;font-weight:600}
+.cctv-status.ok{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.cctv-status.fail{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.cctv-status.testing{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+.upload-ok{font-size:11px;color:var(--green);font-weight:600;
+  display:flex;align-items:center;gap:4px}
+
+/* ── BODY ── */
+.body{flex:1;display:grid;grid-template-columns:1fr 308px;overflow:hidden}
+
+/* ── VIDEO PANE ── */
+.video-pane{background:#000;position:relative;display:flex;
+  align-items:center;justify-content:center;overflow:hidden}
+.video-pane img{width:100%;height:100%;object-fit:contain}
+.video-placeholder{text-align:center;color:var(--muted);pointer-events:none;user-select:none}
+.video-placeholder i{font-size:48px;opacity:.15;margin-bottom:12px;display:block}
+.video-placeholder p{font-size:13px}
+.video-placeholder small{font-size:11px;opacity:.6;margin-top:6px;display:block}
+
+/* ── RIGHT PANEL ── */
+.right-panel{background:var(--card2);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden}
+.panel-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.panel-tab{flex:1;padding:11px 6px;text-align:center;font-size:11px;
+  font-weight:700;color:var(--muted);cursor:pointer;border:none;
+  background:transparent;transition:.15s;font-family:'Satoshi',sans-serif;
+  border-bottom:2px solid transparent;display:flex;
+  align-items:center;justify-content:center;gap:5px}
+.panel-tab.active{color:var(--teal2);border-bottom-color:var(--teal2)}
+.panel-content{flex:1;overflow-y:auto;padding:14px}
+.panel-content::-webkit-scrollbar{width:3px}
+.panel-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── STATS ── */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mini-card{background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:12px;text-align:center}
+.mini-val{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;line-height:1}
+.mini-val.green{color:var(--green)}
+.mini-val.amber{color:var(--amber)}
+.mini-val.red{color:var(--red)}
+.mini-val.teal{color:var(--teal2)}
+.mini-lbl{font-size:9px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── ENG BARS ── */
+.sec-title{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:7px}
+.eng-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.eng-lbl{font-size:11px;color:var(--muted);min-width:64px}
+.eng-track{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.eng-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.eng-pct{font-family:'JetBrains Mono',monospace;font-size:10px;
+  font-weight:600;min-width:30px;text-align:right}
+
+/* ── CHARTS ── */
+.chart-wrap{height:58px;margin:8px 0}
+canvas.mini-chart{width:100%!important;height:58px!important}
+
+/* ── STUDENT LIST ── */
+.student-list{display:flex;flex-direction:column;gap:5px}
+.s-row{background:var(--card);border:1px solid var(--border);border-radius:9px;
+  padding:9px 11px;transition:.15s}
+.s-row:hover{border-color:rgba(13,148,136,.4)}
+.s-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.s-id{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.s-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px}
+.st-focused{background:rgba(16,185,129,.12);color:var(--green)}
+.st-distracted{background:rgba(245,158,11,.12);color:var(--amber)}
+.st-sleepy{background:rgba(239,68,68,.12);color:var(--red)}
+.s-bar{display:flex;align-items:center;gap:7px}
+.s-track{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.s-fill{height:100%;border-radius:2px;transition:width .4s}
+.s-pct{font-family:'JetBrains Mono',monospace;font-size:10px;min-width:28px;text-align:right}
+.s-meta{font-size:9px;color:var(--muted);margin-top:3px;display:flex;gap:8px}
+
+/* ── ALERTS ── */
+.alert-list{display:flex;flex-direction:column;gap:5px}
+.alert-item{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;
+  border-radius:8px;border:1px solid;animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
+.alert-item.warn{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.22)}
+.alert-item.crit{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.22)}
+.alert-item.info{background:rgba(59,130,246,.07);border-color:rgba(59,130,246,.22)}
+.a-dot{width:6px;height:6px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.warn .a-dot{background:var(--amber)}
+.crit .a-dot{background:var(--red)}
+.info .a-dot{background:var(--blue)}
+.a-msg{font-size:11px;flex:1;line-height:1.4}
+.a-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);flex-shrink:0}
+
+/* ── REPORT MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:.2s}
+.modal-bg.open{opacity:1;pointer-events:auto}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:32px;width:500px;max-width:95vw;max-height:85vh;overflow-y:auto;
+  transform:scale(.94);transition:.2s}
+.modal-bg.open .modal{transform:scale(1)}
+.modal-title{font-family:'Clash Display',sans-serif;font-size:1.2rem;
+  font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.rpt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.rpt-stat{background:var(--card2);border:1px solid var(--border);
+  border-radius:10px;padding:14px;text-align:center}
+.rpt-val{font-family:'JetBrains Mono',monospace;font-size:1.3rem;
+  font-weight:700;color:var(--teal2)}
+.rpt-lbl{font-size:10px;color:var(--muted);margin-top:3px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.btn-close-modal{background:var(--card2);color:var(--muted);border:1px solid var(--border);
+  padding:8px 18px;border-radius:8px;font-size:12px;font-weight:600;
+  cursor:pointer;font-family:'Satoshi',sans-serif}
+.btn-dl{background:var(--teal);color:#fff;padding:8px 18px;border-radius:8px;
+  font-size:12px;font-weight:700;cursor:pointer;font-family:'Satoshi',sans-serif;border:none}
+.s-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+.s-table th{color:var(--muted);text-align:left;padding:5px 8px;
+  border-bottom:1px solid var(--border);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em}
+.s-table td{padding:6px 8px;border-bottom:1px solid rgba(30,41,59,.5)}
+
+/* ── CCTV HELP BOX ── */
+.cctv-help{background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.2);
+  border-radius:10px;padding:12px 14px;font-size:11px;line-height:1.7;
+  color:var(--muted)}
+.cctv-help strong{color:var(--white);display:block;margin-bottom:4px}
+.cctv-help code{background:var(--bg);color:#C084FC;padding:1px 6px;
+  border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-eye" style="color:#fff"></i></div>
+    <span class="logo-text">Edu<span>Focus</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-sec">Overview</div>
+    <a class="nav-item" href="/dashboard">
+      <i class="fas fa-th-large"></i> Dashboard
+    </a>
+    <a class="nav-item active" href="/monitor">
+      <i class="fas fa-video"></i> Live Monitor
+    </a>
+    <div class="nav-sec">Analytics</div>
+    <a class="nav-item" href="#" onclick="switchTab('students');return false">
+      <i class="fas fa-users"></i> Student Scores
+    </a>
+    <a class="nav-item" href="#" onclick="switchTab('alerts');return false">
+      <i class="fas fa-bell"></i> Alerts
+    </a>
+    <div class="nav-sec">Account</div>
+    <a class="nav-item" href="/profile">
+      <i class="fas fa-user-circle"></i> Profile
+    </a>
+    <a class="nav-item" href="/logout">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="t-info">
+      <div class="t-avatar" id="avatarLetter">S</div>
+      <div>
+        <div class="t-name" id="teacherName">Teacher</div>
+        <div class="t-role">Monitoring Session</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div id="livePill" class="live-pill idle">
+      <div class="live-dot"></div>
+      <span id="liveText">OFFLINE</span>
+    </div>
+    <span id="sourceLabel" style="font-size:11px;color:var(--muted)">No source</span>
+    <div class="topbar-right">
+      <span class="timer-badge" id="timerBadge">00:00</span>
+      <span class="fps-badge" id="fpsBadge">0.0 FPS</span>
+      <span class="fps-badge" id="frameBadge"
+            style="color:var(--muted)">Frame 0</span>
+      <span class="demo-badge" id="demoBadge" style="display:none">
+        ⚠ DEMO
+      </span>
+      <button class="btn btn-start" id="btnStart" onclick="startMonitor()">
+        <i class="fas fa-play"></i> Start
+      </button>
+      <button class="btn btn-stop"   id="btnStop"   onclick="stopMonitor()" disabled>
+        <i class="fas fa-stop"></i> Stop
+      </button>
+      <button class="btn btn-report" id="btnReport" onclick="generateReport()">
+        <i class="fas fa-file-alt"></i> Report
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SOURCE BAR ══ -->
+  <div class="source-bar">
+
+    <!-- Source type tabs -->
+    <div class="src-tabs">
+      <button class="src-tab active" id="tabWebcam"
+              onclick="selectSource('webcam')">
+        <i class="fas fa-webcam"></i> Webcam
+      </button>
+      <button class="src-tab" id="tabFile"
+              onclick="selectSource('file')">
+        <i class="fas fa-film"></i> Video File
+      </button>
+      <!-- ★ NEW CCTV TAB ★ -->
+      <button class="src-tab" id="tabCctv"
+              onclick="selectSource('cctv')">
+        <i class="fas fa-camera"></i> CCTV / IP Cam
+      </button>
+    </div>
+
+    <!-- Subject input (always visible) -->
+    <input type="text" class="subject-input" id="subjectInput"
+           placeholder="Subject / Class name">
+
+    <!-- Webcam info -->
+    <span id="webcamInfo" style="font-size:11px;color:var(--muted)">
+      📷 Uses default system camera (index 0)
+    </span>
+
+    <!-- Video File controls -->
+    <div id="fileControls" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
+      <input type="text" class="path-input" id="pathInput"
+             placeholder="D:/path/to/your/video.mp4  or upload below">
+      <label class="upload-btn-label" id="uploadLabel">
+        <i class="fas fa-upload"></i>
+        <span id="uploadText">Upload Video</span>
+        <input type="file" id="fileUpload" accept="video/*"
+               style="display:none" onchange="uploadVideo(this)">
+      </label>
+      <span class="upload-ok" id="uploadOk" style="display:none">
+        <i class="fas fa-check-circle"></i> <span id="uploadName"></span>
+      </span>
+    </div>
+
+    <!-- ★ CCTV Controls ★ -->
+    <div id="cctvControls"
+         style="display:none;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
+
+      <!-- RTSP URL input -->
+      <input type="text" class="path-input" id="cctvUrl"
+             placeholder="rtsp://admin:password@192.168.1.100:554/stream"
+             style="max-width:480px;flex:2">
+
+      <!-- Test connection button -->
+      <button class="cctv-test-btn" onclick="testCctvConnection()">
+        <i class="fas fa-plug"></i> Test Connection
+      </button>
+
+      <!-- Connection status -->
+      <span id="cctvStatus" class="cctv-status" style="display:none"></span>
+
+      <!-- Help box -->
+      <div class="cctv-help" style="width:100%;margin-top:6px">
+        <strong>Common CCTV URL formats:</strong>
+        <code>rtsp://admin:12345@192.168.1.100:554/stream</code>
+        &nbsp;&nbsp;
+        <code>rtsp://192.168.1.100/live</code>
+        &nbsp;&nbsp;
+        <code>http://192.168.1.100:8080/video</code>
+        &nbsp;&nbsp;
+        For local IP cam app (Android):&nbsp;
+        <code>http://192.168.x.x:8080/video</code>
+        &nbsp;&nbsp;
+        USB CCTV/webcam:&nbsp;
+        <code>1</code>&nbsp;(second camera index)
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- VIDEO PANE -->
+    <div class="video-pane">
+      <div id="videoPlaceholder" class="video-placeholder">
+        <i class="fas fa-video"></i>
+        <p>Select a source above and press <strong>Start</strong></p>
+        <small>Live annotated video with student detection will appear here</small>
+      </div>
+      <img id="videoStream" src="" alt="Live feed" style="display:none"
+           onerror="handleStreamError()">
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="panel-tabs">
+        <button class="panel-tab active" id="tab-overview"
+                onclick="switchTab('overview')">
+          <i class="fas fa-tachometer-alt"></i> Live
+        </button>
+        <button class="panel-tab" id="tab-students"
+                onclick="switchTab('students')">
+          <i class="fas fa-users"></i> Students
+        </button>
+        <button class="panel-tab" id="tab-alerts"
+                onclick="switchTab('alerts')">
+          <i class="fas fa-bell"></i> Alerts
+        </button>
+      </div>
+
+      <!-- OVERVIEW TAB -->
+      <div class="panel-content" id="content-overview">
+        <div class="mini-stats">
+          <div class="mini-card">
+            <div class="mini-val green" id="cntFocused">—</div>
+            <div class="mini-lbl">Focused</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-val amber" id="cntDistracted">—</div>
+            <div class="mini-lbl">Distracted</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-val red" id="cntSleepy">—</div>
+            <div class="mini-lbl">Sleepy</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-val teal" id="cntScore">50</div>
+            <div class="mini-lbl">Class Score</div>
+          </div>
+        </div>
+
+        <div class="sec-title">Engagement Breakdown</div>
+        <div class="eng-row">
+          <span class="eng-lbl">Focused</span>
+          <div class="eng-track">
+            <div class="eng-fill" id="barFocused"
+                 style="width:0%;background:var(--green)"></div>
+          </div>
+          <span class="eng-pct" id="pctFocused"
+                style="color:var(--green)">0%</span>
+        </div>
+        <div class="eng-row">
+          <span class="eng-lbl">Distracted</span>
+          <div class="eng-track">
+            <div class="eng-fill" id="barDistracted"
+                 style="width:0%;background:var(--amber)"></div>
+          </div>
+          <span class="eng-pct" id="pctDistracted"
+                style="color:var(--amber)">0%</span>
+        </div>
+        <div class="eng-row">
+          <span class="eng-lbl">Sleepy</span>
+          <div class="eng-track">
+            <div class="eng-fill" id="barSleepy"
+                 style="width:0%;background:var(--red)"></div>
+          </div>
+          <span class="eng-pct" id="pctSleepy"
+                style="color:var(--red)">0%</span>
+        </div>
+
+        <div style="margin-top:14px" class="sec-title">Attention Score Trend</div>
+        <div class="chart-wrap">
+          <canvas id="scoreChart" class="mini-chart"></canvas>
+        </div>
+
+        <div class="sec-title">Engagement % Over Time</div>
+        <div class="chart-wrap">
+          <canvas id="engChart" class="mini-chart"></canvas>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <div class="mini-card" style="flex:1;padding:10px">
+            <div class="mini-val teal" id="infoStudents">0</div>
+            <div class="mini-lbl">Students</div>
+          </div>
+          <div class="mini-card" style="flex:1;padding:10px">
+            <div class="mini-val amber" id="infoPeak">0</div>
+            <div class="mini-lbl">Peak Score</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENTS TAB -->
+      <div class="panel-content" id="content-students" style="display:none">
+        <div class="sec-title" style="margin-bottom:10px">
+          Tracked Students — sorted by score
+        </div>
+        <div class="student-list" id="studentList">
+          <div style="text-align:center;padding:28px 0;color:var(--muted)">
+            <i class="fas fa-users"
+               style="font-size:26px;opacity:.2;display:block;margin-bottom:8px"></i>
+            <span style="font-size:12px">Students appear once monitoring starts</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTS TAB -->
+      <div class="panel-content" id="content-alerts" style="display:none">
+        <div class="sec-title" style="margin-bottom:10px">Live Alerts</div>
+        <div class="alert-list" id="alertList">
+          <div class="alert-item info">
+            <div class="a-dot"></div>
+            <div class="a-msg">System ready — start monitoring to receive alerts</div>
+            <div class="a-time">--:--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /main -->
+
+<!-- REPORT MODAL -->
+<div class="modal-bg" id="reportModal">
+  <div class="modal">
+    <div class="modal-title">
+      <i class="fas fa-file-alt" style="color:var(--teal2)"></i>
+      Lecture Session Report
+    </div>
+    <div id="reportContent"></div>
+    <div class="modal-actions">
+      <button class="btn-close-modal" onclick="closeReport()">Close</button>
+      <button class="btn-dl" onclick="downloadReport()">
+        <i class="fas fa-download"></i> Download JSON
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ JAVASCRIPT ══════════════════════════════════════════════════════ -->
+<script>
+// ── State ────────────────────────────────────────────────────────────
+let currentSource = 'webcam';
+let isRunning     = false;
+let polling       = null;
+let timerInt      = null;
+let elapsed       = 0;
+let lastReport    = null;
+let scoreCtx, engCtx;
+
+// ── Init charts ──────────────────────────────────────────────────────
+function initCharts() {
+  scoreCtx = document.getElementById('scoreChart').getContext('2d');
+  engCtx   = document.getElementById('engChart').getContext('2d');
+}
+
+function drawSparkline(ctx, data, color) {
+  const W = ctx.canvas.offsetWidth || 270;
+  const H = 58;
+  ctx.canvas.width  = W;
+  ctx.canvas.height = H;
+  ctx.clearRect(0, 0, W, H);
+  if (!data || data.length < 2) return;
+  const step = W / (data.length - 1);
+  const yOf  = v => H - (v / 100) * H;
+  // Baseline
+  ctx.strokeStyle = 'rgba(30,41,59,.8)';
+  ctx.lineWidth   = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(0, yOf(50)); ctx.lineTo(W, yOf(50)); ctx.stroke();
+  ctx.setLineDash([]);
+  // Fill
+  ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = i * step, y = yOf(v);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.lineTo((data.length-1)*step, H); ctx.lineTo(0, H); ctx.closePath();
+  ctx.fillStyle = color.replace('rgb','rgba').replace(')', ',0.12)');
+  ctx.fill();
+  // Line
+  ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = i*step, y = yOf(v);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  ctx.lineJoin = 'round'; ctx.stroke();
+}
+
+// ── Source selection ─────────────────────────────────────────────────
+function selectSource(src) {
+  currentSource = src;
+  // Reset all tab styles
+  ['tabWebcam','tabFile','tabCctv'].forEach(id => {
+    document.getElementById(id).className = 'src-tab';
+  });
+  // Show/hide panels
+  document.getElementById('webcamInfo').style.display   = 'none';
+  document.getElementById('fileControls').style.display = 'none';
+  document.getElementById('cctvControls').style.display = 'none';
+
+  if (src === 'webcam') {
+    document.getElementById('tabWebcam').classList.add('active');
+    document.getElementById('webcamInfo').style.display = 'inline-flex';
+  } else if (src === 'file') {
+    document.getElementById('tabFile').classList.add('active');
+    document.getElementById('fileControls').style.display = 'flex';
+  } else if (src === 'cctv') {
+    document.getElementById('tabCctv').className = 'src-tab active-cctv';
+    document.getElementById('cctvControls').style.display = 'flex';
+  }
+}
+
+// ── CCTV connection test ─────────────────────────────────────────────
+async function testCctvConnection() {
+  const url = document.getElementById('cctvUrl').value.trim();
+  if (!url) { alert('Please enter a CCTV URL first'); return; }
+
+  const statusEl = document.getElementById('cctvStatus');
+  statusEl.style.display = 'inline-block';
+  statusEl.className = 'cctv-status testing';
+  statusEl.textContent = '⏳ Testing…';
+
+  try {
+    const res  = await fetch('/api/cctv/test', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ url })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      statusEl.className   = 'cctv-status ok';
+      statusEl.textContent = `✅ ${data.message}`;
+    } else {
+      statusEl.className   = 'cctv-status fail';
+      statusEl.textContent = `❌ ${data.error}`;
+    }
+  } catch(e) {
+    statusEl.className   = 'cctv-status fail';
+    statusEl.textContent = '❌ Test request failed';
+  }
+}
+
+// ── Upload video ─────────────────────────────────────────────────────
+async function uploadVideo(input) {
+  if (!input.files[0]) return;
+  const label = document.getElementById('uploadText');
+  label.textContent = '⏳ Uploading…';
+  const fd = new FormData();
+  fd.append('video', input.files[0]);
+  try {
+    const r = await fetch('/api/upload', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (d.path) {
+      document.getElementById('pathInput').value = d.path;
+      document.getElementById('uploadOk').style.display = 'flex';
+      document.getElementById('uploadName').textContent = d.filename;
+    }
+  } catch(e) {
+    alert('Upload failed');
+  } finally {
+    label.textContent = 'Upload Video';
+  }
+}
+
+// ── Start monitoring ─────────────────────────────────────────────────
+async function startMonitor() {
+  const subject = document.getElementById('subjectInput').value.trim();
+
+  let path     = '';
+  let cctv_url = '';
+
+  if (currentSource === 'file') {
+    path = document.getElementById('pathInput').value.trim();
+    if (!path) { alert('Please enter a video path or upload a file.'); return; }
+  }
+  if (currentSource === 'cctv') {
+    cctv_url = document.getElementById('cctvUrl').value.trim();
+    if (!cctv_url) { alert('Please enter the CCTV RTSP/HTTP URL.'); return; }
+    path = cctv_url;
+  }
+
+  try {
+    const r = await fetch('/api/start', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        source:   currentSource,
+        path:     path,
+        cctv_url: cctv_url,
+        subject:  subject || 'General Session'
+      })
+    });
+    const d = await r.json();
+    if (d.status === 'started') {
+      isRunning = true;
+      elapsed   = 0;
+
+      // Show video stream
+      document.getElementById('videoPlaceholder').style.display = 'none';
+      const img = document.getElementById('videoStream');
+      img.src   = '/video_feed?' + Date.now();
+      img.style.display = 'block';
+
+      // Update UI
+      document.getElementById('btnStart').disabled = true;
+      document.getElementById('btnStop').disabled  = false;
+      const pill = document.getElementById('livePill');
+      pill.className = 'live-pill live';
+      document.getElementById('liveText').textContent = 'LIVE';
+
+      // Source label
+      const srcLabels = {
+        webcam: '📷 Webcam',
+        file:   '🎬 ' + (path.split(/[\\/]/).pop() || 'Video'),
+        cctv:   '📡 CCTV — ' + (cctv_url.replace(/:[^@]*@/,':*****@') || '')
+      };
+      document.getElementById('sourceLabel').textContent =
+        srcLabels[currentSource] || currentSource;
+
+      if (!d.models_active) {
+        document.getElementById('demoBadge').style.display = 'flex';
+      }
+
+      // Timer
+      timerInt = setInterval(() => {
+        elapsed++;
+        const m = String(Math.floor(elapsed/60)).padStart(2,'0');
+        const s = String(elapsed % 60).padStart(2,'0');
+        document.getElementById('timerBadge').textContent = m + ':' + s;
+      }, 1000);
+
+      startPolling();
+    }
+  } catch(e) {
+    alert('Failed to start: ' + e.message);
+  }
+}
+
+async function stopMonitor() {
+  await fetch('/api/stop', { method: 'POST' });
+  stopUI();
+}
+
+function stopUI() {
+  isRunning = false;
+  clearInterval(polling); polling = null;
+  clearInterval(timerInt); timerInt = null;
+
+  document.getElementById('videoStream').style.display = 'none';
+  document.getElementById('videoPlaceholder').style.display = 'flex';
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnStop').disabled  = true;
+  document.getElementById('livePill').className = 'live-pill idle';
+  document.getElementById('liveText').textContent = 'OFFLINE';
+  document.getElementById('sourceLabel').textContent = 'Session ended';
+  document.getElementById('demoBadge').style.display = 'none';
+}
+
+function handleStreamError() {
+  if (isRunning) {
+    setTimeout(() => {
+      const img = document.getElementById('videoStream');
+      img.src = '/video_feed?' + Date.now();
+    }, 1000);
+  }
+}
+
+// ── Polling ───────────────────────────────────────────────────────────
+function startPolling() {
+  polling = setInterval(fetchStats, 550);
+}
+
+async function fetchStats() {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    updateDashboard(d);
+    if (!d.running && isRunning) stopUI();
+  } catch(e) {}
+}
+
+function updateDashboard(d) {
+  const total = Math.max(d.total || 0, 1);
+  const fp    = Math.round((d.focused    || 0) / total * 100);
+  const dp    = Math.round((d.distracted || 0) / total * 100);
+  const sp    = Math.round((d.sleepy     || 0) / total * 100);
+  const sc    = d.class_score || 50;
+
+  // Stat cards
+  document.getElementById('cntFocused').textContent    = d.focused    || 0;
+  document.getElementById('cntDistracted').textContent = d.distracted || 0;
+  document.getElementById('cntSleepy').textContent     = d.sleepy     || 0;
+  document.getElementById('cntScore').textContent      = sc;
+  document.getElementById('infoStudents').textContent  = d.total      || 0;
+  document.getElementById('infoPeak').textContent      = d.peak_score || 0;
+  document.getElementById('fpsBadge').textContent      = (d.fps || 0) + ' FPS';
+  document.getElementById('frameBadge').textContent    = 'Frame ' + (d.frame_no || 0);
+
+  // Score colour
+  document.getElementById('cntScore').style.color =
+    sc >= 70 ? 'var(--green)' : sc >= 45 ? 'var(--amber)' : 'var(--red)';
+
+  // Engagement bars
+  document.getElementById('barFocused').style.width    = fp + '%';
+  document.getElementById('barDistracted').style.width = dp + '%';
+  document.getElementById('barSleepy').style.width     = sp + '%';
+  document.getElementById('pctFocused').textContent    = fp + '%';
+  document.getElementById('pctDistracted').textContent = dp + '%';
+  document.getElementById('pctSleepy').textContent     = sp + '%';
+
+  // Charts
+  if (d.score_history) drawSparkline(scoreCtx, d.score_history, '#14B8A6');
+  if (d.eng_history)   drawSparkline(engCtx,   d.eng_history,   '#10B981');
+
+  // Students
+  const statusColor = {
+    Focused:    ['st-focused',    'var(--green)'],
+    Distracted: ['st-distracted', 'var(--amber)'],
+    Sleepy:     ['st-sleepy',     'var(--red)'],
+  };
+  const sl = document.getElementById('studentList');
+  if (d.students && d.students.length) {
+    sl.innerHTML = d.students.map(s => {
+      const [cls, col] = statusColor[s.status] || ['st-focused','var(--green)'];
+      const lm = s.landmarks ? '🎯' : '📦';
+      return `
+        <div class="s-row">
+          <div class="s-top">
+            <span class="s-id">ID:${s.id} · ${s.frames}f ${lm}</span>
+            <span class="s-status ${cls}">${s.status}</span>
+          </div>
+          <div class="s-bar">
+            <div class="s-track">
+              <div class="s-fill"
+                   style="width:${s.score}%;background:${col}"></div>
+            </div>
+            <span class="s-pct" style="color:${col}">${s.score}%</span>
+          </div>
+          <div class="s-meta">
+            <span>EAR:${s.ear||'—'}</span>
+            <span>LSTM:${s.lstm||'—'}</span>
+            <span>Avg:${s.avg_score||s.score}%</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Alerts
+  const al = document.getElementById('alertList');
+  if (d.alerts && d.alerts.length) {
+    al.innerHTML = d.alerts.map(a => `
+      <div class="alert-item ${a.type}">
+        <div class="a-dot"></div>
+        <div class="a-msg">${a.msg}</div>
+        <div class="a-time">${a.time}</div>
+      </div>`).join('');
+  }
+}
+
+// ── Report ─────────────────────────────────────────────────────────────
+async function generateReport() {
+  const subject = document.getElementById('subjectInput').value.trim() || 'Session';
+  const r = await fetch('/api/report', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ subject })
+  });
+  const d   = await r.json();
+  lastReport = d;
+  const rpt  = d.report;
+
+  document.getElementById('reportContent').innerHTML = `
+    <div class="rpt-grid">
+      <div class="rpt-stat">
+        <div class="rpt-val" style="color:var(--green)">${rpt.focused_pct}%</div>
+        <div class="rpt-lbl">Focused</div>
+      </div>
+      <div class="rpt-stat">
+        <div class="rpt-val" style="color:var(--amber)">${rpt.distracted_pct}%</div>
+        <div class="rpt-lbl">Distracted</div>
+      </div>
+      <div class="rpt-stat">
+        <div class="rpt-val">${rpt.avg_attention_score}</div>
+        <div class="rpt-lbl">Avg Score</div>
+      </div>
+      <div class="rpt-stat">
+        <div class="rpt-val" style="color:var(--purple)">${rpt.duration_minutes}m</div>
+        <div class="rpt-lbl">Duration</div>
+      </div>
+    </div>
+    <table class="s-table">
+      <tr><th>Field</th><th>Value</th></tr>
+      ${[
+        ['Subject',    rpt.subject],
+        ['Teacher',    rpt.teacher],
+        ['Tracked',    rpt.total_tracked],
+        ['Peak Score', rpt.peak_score + '/100'],
+        ['Models',     rpt.models_used ? '✅ AI Active' : '⚠ Demo mode'],
+      ].map(([k,v]) => `<tr><td style="color:var(--muted)">${k}</td><td>${v}</td></tr>`).join('')}
+    </table>
+    ${rpt.students?.length ? `
+      <p style="font-size:11px;font-weight:700;color:var(--muted);
+                text-transform:uppercase;letter-spacing:.06em;
+                margin:14px 0 6px">Per-Student Summary</p>
+      <div style="max-height:140px;overflow-y:auto">
+        ${rpt.students.map(s => `
+          <div style="display:flex;align-items:center;gap:8px;
+                      padding:5px 0;border-bottom:1px solid var(--border);font-size:11px">
+            <span style="color:var(--muted);min-width:44px">ID:${s.id}</span>
+            <span class="s-status ${s.status==='Focused'?'st-focused':s.status==='Distracted'?'st-distracted':'st-sleepy'}"
+                  style="font-size:9px">${s.status}</span>
+            <div style="flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden">
+              <div style="height:100%;width:${s.score}%;
+                          background:${s.status==='Focused'?'#10B981':s.status==='Distracted'?'#F59E0B':'#EF4444'};
+                          border-radius:2px"></div>
+            </div>
+            <span style="font-family:monospace;color:var(--teal2);min-width:28px">${s.score}%</span>
+          </div>`).join('')}
+      </div>` : ''}
+  `;
+  document.getElementById('reportModal').classList.add('open');
+}
+
+function closeReport() {
+  document.getElementById('reportModal').classList.remove('open');
+}
+
+function downloadReport() {
+  if (!lastReport) return;
+  const blob = new Blob(
+    [JSON.stringify(lastReport.report, null, 2)],
+    { type: 'application/json' }
+  );
+  const a = document.createElement('a');
+  a.href  = URL.createObjectURL(blob);
+  a.download = 'edufocus_report_' + Date.now() + '.json';
+  a.click();
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────
+function switchTab(name) {
+  ['overview','students','alerts'].forEach(t => {
+    document.getElementById('tab-'     + t).classList.toggle('active', t === name);
+    document.getElementById('content-' + t).style.display = t === name ? 'block' : 'none';
+  });
+}
+
+// ── Close modal on backdrop click ─────────────────────────────────────
+document.getElementById('reportModal').addEventListener('click', function(e) {
+  if (e.target === this) closeReport();
+});
+
+// ── Init ──────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  initCharts();
+  window.addEventListener('resize', initCharts);
+
+  // Set teacher name in sidebar
+  fetch('/api/auth/me').then(r => r.json()).then(d => {
+    if (d.name) {
+      document.getElementById('teacherName').textContent   = d.name;
+      document.getElementById('avatarLetter').textContent  = d.name[0].toUpperCase();
+    }
+  }).catch(() => {});
+});
+</script>
+</body>
+</html>

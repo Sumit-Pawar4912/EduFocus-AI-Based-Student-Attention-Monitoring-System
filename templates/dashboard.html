@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — EduFocus</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Satoshi:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#050C18;--sidebar:#08111F;--card:#0B1628;--card2:#0F1E35;
+  --teal:#0D9488;--teal2:#14B8A6;--teal3:#5EEAD4;
+  --green:#10B981;--amber:#F59E0B;--red:#EF4444;--blue:#3B82F6;
+  --white:#F1F5F9;--muted:#64748B;--border:#1E293B;--sidebar-w:260px}
+body{background:var(--bg);color:var(--white);
+  font-family:'Satoshi',sans-serif;display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;
+  top:0;left:0;bottom:0;z-index:50}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px}
+.logo-icon{width:38px;height:38px;background:var(--teal);border-radius:10px;
+  display:flex;align-items:center;justify-content:center}
+.logo-icon i{color:#fff;font-size:17px}
+.logo-text{font-family:'Clash Display',sans-serif;font-size:18px;
+  font-weight:700}
+.logo-text span{color:var(--teal2)}
+.sidebar-nav{flex:1;padding:20px 12px;overflow-y:auto}
+.nav-section-title{font-size:10px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);
+  padding:0 8px;margin:20px 0 8px}
+.nav-item{display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:10px;
+  color:var(--muted);text-decoration:none;
+  font-size:14px;font-weight:500;transition:.15s;margin-bottom:2px}
+.nav-item:hover{background:var(--card);color:var(--white)}
+.nav-item.active{background:rgba(13,148,136,.15);
+  color:var(--teal2);border:1px solid rgba(13,148,136,.2)}
+.nav-item i{width:18px;text-align:center;font-size:15px}
+.sidebar-footer{padding:16px 12px;border-top:1px solid var(--border)}
+.teacher-info{display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px}
+.teacher-avatar{width:36px;height:36px;background:var(--teal);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;flex-shrink:0}
+.teacher-name{font-size:13px;font-weight:600}
+.teacher-role{font-size:11px;color:var(--muted)}
+
+/* ── MAIN CONTENT ── */
+.main{margin-left:var(--sidebar-w);flex:1;padding:32px}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:32px}
+.page-title{font-family:'Clash Display',sans-serif;font-size:1.6rem;font-weight:700}
+.page-sub{font-size:14px;color:var(--muted);margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.btn-primary{background:var(--teal);color:#fff;
+  padding:10px 22px;border-radius:10px;font-size:14px;
+  font-weight:700;border:none;cursor:pointer;transition:.2s;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{background:var(--teal2);transform:translateY(-1px)}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:28px}
+.stat-card{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;
+  height:2px}
+.stat-card.focused::after{background:var(--green)}
+.stat-card.distracted::after{background:var(--amber)}
+.stat-card.sleepy::after{background:var(--red)}
+.stat-card.score::after{background:var(--teal2)}
+.stat-icon{width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;margin-bottom:16px}
+.stat-icon.green{background:rgba(16,185,129,.15);color:var(--green)}
+.stat-icon.amber{background:rgba(245,158,11,.15);color:var(--amber)}
+.stat-icon.red{background:rgba(239,68,68,.15);color:var(--red)}
+.stat-icon.teal{background:rgba(13,148,136,.15);color:var(--teal2)}
+.stat-val{font-family:'Clash Display',sans-serif;font-size:2.2rem;
+  font-weight:700;line-height:1}
+.stat-val.green{color:var(--green)}
+.stat-val.amber{color:var(--amber)}
+.stat-val.red{color:var(--red)}
+.stat-val.teal{color:var(--teal2)}
+.stat-lbl{font-size:13px;color:var(--muted);margin-top:6px}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* ── GRID LAYOUT ── */
+.content-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.content-card{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px}
+.content-card.full{grid-column:1/-1}
+.card-title{font-family:'Clash Display',sans-serif;font-size:1rem;
+  font-weight:700;margin-bottom:20px;display:flex;
+  align-items:center;gap:8px}
+.card-title i{color:var(--teal2)}
+
+/* ── SESSIONS TABLE ── */
+.sessions-table{width:100%;border-collapse:collapse}
+.sessions-table th{font-size:11px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--muted);
+  padding:0 16px 12px;text-align:left;
+  border-bottom:1px solid var(--border)}
+.sessions-table td{padding:14px 16px;font-size:13px;
+  border-bottom:1px solid rgba(30,41,59,.5)}
+.sessions-table tr:last-child td{border:none}
+.pill{display:inline-block;font-size:11px;font-weight:700;
+  padding:3px 10px;border-radius:20px}
+.pill-focused{background:rgba(16,185,129,.15);color:var(--green)}
+.pill-warn{background:rgba(245,158,11,.15);color:var(--amber)}
+.pill-crit{background:rgba(239,68,68,.15);color:var(--red)}
+.pill-info{background:rgba(59,130,246,.15);color:var(--blue)}
+
+/* ── QUICK START CARD ── */
+.quickstart{background:linear-gradient(135deg,
+  rgba(13,148,136,.25) 0%, rgba(20,184,166,.08) 100%);
+  border-color:rgba(13,148,136,.3)}
+.quickstart-actions{display:flex;gap:16px;flex-wrap:wrap}
+.qs-btn{display:flex;align-items:center;gap:12px;
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:16px 20px;cursor:pointer;
+  transition:.2s;text-decoration:none;color:var(--white);flex:1;min-width:180px}
+.qs-btn:hover{border-color:var(--teal);transform:translateY(-2px)}
+.qs-btn-icon{width:42px;height:42px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0}
+.qs-btn-txt strong{display:block;font-size:14px;font-weight:700}
+.qs-btn-txt span{font-size:12px;color:var(--muted)}
+.models-badge{display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.models-badge.ok{background:rgba(16,185,129,.12);
+  border:1px solid rgba(16,185,129,.3);color:var(--green)}
+.models-badge.warn{background:rgba(245,158,11,.12);
+  border:1px solid rgba(245,158,11,.3);color:var(--amber)}
+.models-badge i{font-size:10px}
+</style>
+</head>
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-eye"></i></div>
+    <span class="logo-text">Edu<span>Focus</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Overview</div>
+    <a class="nav-item active" href="/dashboard">
+      <i class="fas fa-th-large"></i> Dashboard
+    </a>
+    <a class="nav-item" href="/monitor">
+      <i class="fas fa-video"></i> Live Monitor
+    </a>
+    <div class="nav-section-title">Analytics</div>
+    <a class="nav-item" href="/monitor#history">
+      <i class="fas fa-chart-line"></i> Session History
+    </a>
+    <a class="nav-item" href="/monitor#report">
+      <i class="fas fa-file-alt"></i> Reports
+    </a>
+    <div class="nav-section-title">Account</div>
+    <a class="nav-item" href="/profile">
+      <i class="fas fa-user-circle"></i> Profile
+    </a>
+    <a class="nav-item" href="/logout">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="teacher-info">
+      <div class="teacher-avatar">
+        {{ teacher.name[0].upper() }}
+      </div>
+      <div>
+        <div class="teacher-name">{{ teacher.name }}</div>
+        <div class="teacher-role">{{ teacher.department or 'Teacher' }}</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Good day, {{ teacher.name.split()[0] }} 👋</div>
+      <div class="page-sub">Here's your classroom overview</div>
+    </div>
+    <div class="topbar-right">
+      <span class="models-badge {% if models_ready %}ok{% else %}warn{% endif %}">
+        <i class="fas fa-circle"></i>
+        AI {% if models_ready %}Ready{% else %}Models not loaded{% endif %}
+      </span>
+      <a href="/monitor" class="btn-primary">
+        <i class="fas fa-play"></i> Start Monitoring
+      </a>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card focused">
+      <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+      <div class="stat-val green" id="stat-total-sessions">{{ sessions|length }}</div>
+      <div class="stat-lbl">Total Sessions</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card score">
+      <div class="stat-icon teal"><i class="fas fa-star"></i></div>
+      <div class="stat-val teal" id="stat-avg-score">
+        {% if sessions %}{{ "%.0f"|format(sessions|map(attribute='avg_score')|list|sum / sessions|length) }}{% else %}—{% endif %}
+      </div>
+      <div class="stat-lbl">Avg Attention Score</div>
+      <div class="stat-sub">Out of 100</div>
+    </div>
+    <div class="stat-card focused">
+      <div class="stat-icon green"><i class="fas fa-users"></i></div>
+      <div class="stat-val green">
+        {% if sessions %}{{ sessions|map(attribute='total_students')|list|sum }}{% else %}0{% endif %}
+      </div>
+      <div class="stat-lbl">Students Monitored</div>
+      <div class="stat-sub">Across all sessions</div>
+    </div>
+    <div class="stat-card distracted">
+      <div class="stat-icon amber"><i class="fas fa-clock"></i></div>
+      <div class="stat-val amber">
+        {% if sessions %}{{ sessions[0].started_at.strftime('%d %b') if sessions else '—' }}{% else %}—{% endif %}
+      </div>
+      <div class="stat-lbl">Last Session</div>
+      <div class="stat-sub">Most recent monitoring</div>
+    </div>
+  </div>
+
+  <!-- QUICK START + SESSIONS -->
+  <div class="content-grid">
+    <!-- Quick Start -->
+    <div class="content-card quickstart">
+      <div class="card-title">
+        <i class="fas fa-rocket"></i> Quick Start Monitoring
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:20px">
+        Choose your video source to begin tracking student attention in real time.
+      </p>
+      <div class="quickstart-actions">
+        <a href="/monitor?source=webcam" class="qs-btn">
+          <div class="qs-btn-icon" style="background:rgba(13,148,136,.15);color:var(--teal2)">
+            <i class="fas fa-webcam"></i>
+          </div>
+          <div class="qs-btn-txt">
+            <strong>Use Webcam</strong>
+            <span>Laptop / USB camera</span>
+          </div>
+        </a>
+        <a href="/monitor?source=file" class="qs-btn">
+          <div class="qs-btn-icon" style="background:rgba(59,130,246,.15);color:#60A5FA">
+            <i class="fas fa-film"></i>
+          </div>
+          <div class="qs-btn-txt">
+            <strong>Upload Video</strong>
+            <span>MP4 · AVI · MOV</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent Sessions -->
+    <div class="content-card">
+      <div class="card-title">
+        <i class="fas fa-history"></i> Recent Sessions
+      </div>
+      {% if sessions %}
+      <table class="sessions-table">
+        <thead><tr>
+          <th>Subject</th><th>Date</th><th>Score</th><th>Focused</th>
+        </tr></thead>
+        <tbody>
+          {% for s in sessions[:5] %}
+          <tr>
+            <td>{{ s.subject or 'General' }}</td>
+            <td style="color:var(--muted)">
+              {{ s.started_at.strftime('%d %b %H:%M') }}
+            </td>
+            <td>
+              <span style="color:{% if s.avg_score>=70 %}var(--green){% elif s.avg_score>=45 %}var(--amber){% else %}var(--red){% endif %};font-weight:700">
+                {{ "%.0f"|format(s.avg_score) }}
+              </span>
+            </td>
+            <td>
+              <span class="pill {% if s.focused_pct>=70 %}pill-focused{% elif s.focused_pct>=45 %}pill-warn{% else %}pill-crit{% endif %}">
+                {{ "%.0f"|format(s.focused_pct) }}%
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="text-align:center;padding:40px 0;color:var(--muted)">
+        <i class="fas fa-video" style="font-size:32px;margin-bottom:12px;display:block;opacity:.4"></i>
+        No sessions yet. Start monitoring to see data here.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- How to Use -->
+  {% if not models_ready %}
+  <div class="content-card full" style="margin-top:20px;background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.3)">
+    <div class="card-title" style="color:var(--amber)">
+      <i class="fas fa-exclamation-triangle"></i> Models Not Loaded
+    </div>
+    <p style="font-size:14px;color:var(--muted);line-height:1.8">
+      Copy your trained model files to the <code style="background:var(--card2);padding:2px 6px;border-radius:4px;font-size:13px">models/</code> folder:<br>
+      <strong style="color:var(--white)">edufocus_yolov8s_best.pt</strong> · 
+      <strong style="color:var(--white)">edufocus_mlp.pth</strong> · 
+      <strong style="color:var(--white)">edufocus_lstm.pth</strong> · 
+      <strong style="color:var(--white)">mlp_scaler.pkl</strong> · 
+      <strong style="color:var(--white)">lstm_scaler.pkl</strong> · 
+      <strong style="color:var(--white)">mlp_features.pkl</strong> · 
+      <strong style="color:var(--white)">lstm_features.pkl</strong> · 
+      <strong style="color:var(--white)">lstm_label_map.pkl</strong>
+      <br>Then restart the server. The system will still run in demo mode (Focused only) without models.
+    </p>
+  </div>
+  {% endif %}
+</main>
+</body>
+</html>

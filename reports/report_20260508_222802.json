@@ -1,0 +1,171 @@
+{
+  "generated": "2026-05-08T22:28:02.024025",
+  "teacher": "Sumit Pawar",
+  "subject": "Session",
+  "duration_minutes": 0,
+  "total_tracked": 13,
+  "focused_pct": 38.5,
+  "distracted_pct": 61.5,
+  "sleepy_pct": 0.0,
+  "avg_attention_score": 59,
+  "peak_score": 67,
+  "models_used": true,
+  "students": [
+    {
+      "id": 22,
+      "status": "Focused",
+      "score": 90,
+      "frames": 69,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 22,
+      "status": "Focused",
+      "score": 90,
+      "frames": 70,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 44,
+      "status": "Focused",
+      "score": 90,
+      "frames": 15,
+      "lstm": "H",
+      "ear": 0.375
+    },
+    {
+      "id": 48,
+      "status": "Focused",
+      "score": 90,
+      "frames": 5,
+      "lstm": "H",
+      "ear": 0.371
+    },
+    {
+      "id": 45,
+      "status": "Focused",
+      "score": 70,
+      "frames": 10,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 26,
+      "status": "Distracted",
+      "score": 50,
+      "frames": 60,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 1,
+      "status": "Distracted",
+      "score": 50,
+      "frames": 205,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 2,
+      "status": "Distracted",
+      "score": 40,
+      "frames": 205,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 24,
+      "status": "Distracted",
+      "score": 40,
+      "frames": 70,
+      "lstm": "H",
+      "ear": 0.392
+    },
+    {
+      "id": 21,
+      "status": "Distracted",
+      "score": 40,
+      "frames": 60,
+      "lstm": "H",
+      "ear": 0.4
+    },
+    {
+      "id": 28,
+      "status": "Distracted",
+      "score": 40,
+      "frames": 65,
+      "lstm": "H",
+      "ear": 0.378
+    },
+    {
+      "id": 35,
+      "status": "Distracted",
+      "score": 40,
+      "frames": 45,
+      "lstm": "H",
+      "ear": 0.324
+    },
+    {
+      "id": 47,
+      "status": "Distracted",
+      "score": 40,
+      "frames": 5,
+      "lstm": "H",
+      "ear": 0.4
+    }
+  ],
+  "score_history": [
+    67.5,
+    67.5,
+    67.5,
+    67.5,
+    67.5,
+    64.4,
+    64.4,
+    64.4,
+    64.4,
+    64.4,
+    66.0,
+    66.0,
+    66.0,
+    66.0,
+    66.0,
+    66.0,
+    66.0,
+    66.0,
+    66.0,
+    66.0,
+    61.0,
+    61.0,
+    61.0,
+    61.0,
+    61.0,
+    62.5,
+    62.5,
+    62.5,
+    62.5,
+    62.5,
+    60.0,
+    60.0,
+    60.0,
+    60.0,
+    60.0,
+    56.0,
+    56.0,
+    56.0,
+    56.0,
+    56.0,
+    56.7,
+    56.7,
+    56.7,
+    56.7,
+    56.7,
+    59.2,
+    59.2,
+    59.2,
+    59.2,
+    59.2
+  ]
+}
