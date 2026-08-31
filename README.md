@@ -136,6 +136,4 @@ CCTV / Video → YOLOv8s (Detection) → DeepSORT (Tracking)
 3. **MLP face-area gate** → Students far from camera use LSTM only
 4. **Phone detection weak** → GESCAM class imbalance (known limitation)
 
----
 
-Built by: Vishal Kimbahune · Sumit Pawar · Khushal Jadhav · Gaurav Shinde
